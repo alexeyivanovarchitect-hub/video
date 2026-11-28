@@ -1,0 +1,12 @@
+name: Size check
+on: [push, workflow_dispatch]
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check size
+        run: |
+          s=$(du -sb --exclude=.git . | cut -f1); mb=$((s/1048576)); echo "Video site size: ${mb} MB of 1024 MB"
+          if [ $mb -gt 900 ]; then echo "::warning::Video site is ${mb} MB. Limit 1024 MB. Time to create video2."; fi
+          big=$(find . -path ./.git -prune -o -type f -size +95M -print); [ -n "$big" ] && echo "::warning::Files close to the 100 MB GitHub limit: $big" || true
